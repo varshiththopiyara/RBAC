@@ -1,0 +1,218 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-muted: var(--sidebar-muted);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --color-info: var(--info);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+    --shadow-card: var(--card-shadow);
+}
+
+/* Theme: "Indigo Night" (muted). Low-chroma indigo with slate neutrals for a calm, professional feel. */
+:root {
+    --background: oklch(0.984 0.003 265);
+    --foreground: oklch(0.24 0.02 265);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.24 0.02 265);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.24 0.02 265);
+    --primary: oklch(0.49 0.12 270);
+    --primary-foreground: oklch(0.99 0.003 265);
+    --secondary: oklch(0.958 0.01 268);
+    --secondary-foreground: oklch(0.38 0.06 270);
+    --muted: oklch(0.963 0.005 265);
+    --muted-foreground: oklch(0.53 0.018 265);
+    --accent: oklch(0.955 0.014 270);
+    --accent-foreground: oklch(0.42 0.08 270);
+    --destructive: oklch(0.56 0.14 25);
+    --success: oklch(0.57 0.09 160);
+    --warning: oklch(0.69 0.1 70);
+    --info: oklch(0.57 0.08 240);
+    --border: oklch(0.922 0.007 265);
+    --input: oklch(0.91 0.009 265);
+    --ring: oklch(0.49 0.12 270);
+    --chart-1: oklch(0.49 0.12 270);
+    --chart-2: oklch(0.69 0.1 70);
+    --chart-3: oklch(0.57 0.09 160);
+    --chart-4: oklch(0.56 0.14 25);
+    --chart-5: oklch(0.57 0.08 240);
+    --radius: 0.7rem;
+    --card-shadow: 0 1px 2px oklch(0.3 0.02 265 / 0.04), 0 2px 8px -2px oklch(0.3 0.02 265 / 0.05);
+    --sidebar: oklch(0.235 0.02 265);
+    --sidebar-foreground: oklch(0.93 0.008 265);
+    --sidebar-muted: oklch(0.68 0.02 265);
+    --sidebar-primary: oklch(0.7 0.1 270);
+    --sidebar-primary-foreground: oklch(0.99 0 0);
+    --sidebar-accent: oklch(0.3 0.025 265);
+    --sidebar-accent-foreground: oklch(0.99 0 0);
+    --sidebar-border: oklch(1 0 0 / 7%);
+    --sidebar-ring: oklch(0.7 0.1 270);
+    /* Gradient stops for banners and the logo mark */
+    --brand-from: oklch(0.34 0.05 268);
+    --brand-via: oklch(0.4 0.07 272);
+    --brand-to: oklch(0.43 0.075 285);
+    --brand-glow: oklch(0.6 0.08 295 / 0.3);
+}
+
+.dark {
+    --background: oklch(0.165 0.012 265);
+    --foreground: oklch(0.95 0.005 265);
+    --card: oklch(0.205 0.015 265);
+    --card-foreground: oklch(0.95 0.005 265);
+    --popover: oklch(0.215 0.016 265);
+    --popover-foreground: oklch(0.95 0.005 265);
+    --primary: oklch(0.7 0.1 270);
+    --primary-foreground: oklch(0.17 0.02 265);
+    --secondary: oklch(0.26 0.02 268);
+    --secondary-foreground: oklch(0.88 0.03 270);
+    --muted: oklch(0.25 0.015 265);
+    --muted-foreground: oklch(0.7 0.015 265);
+    --accent: oklch(0.27 0.025 270);
+    --accent-foreground: oklch(0.87 0.05 270);
+    --destructive: oklch(0.68 0.13 22);
+    --success: oklch(0.7 0.09 160);
+    --warning: oklch(0.78 0.1 75);
+    --info: oklch(0.7 0.08 240);
+    --border: oklch(1 0 0 / 8%);
+    --input: oklch(1 0 0 / 12%);
+    --ring: oklch(0.7 0.1 270);
+    --chart-1: oklch(0.7 0.1 270);
+    --chart-2: oklch(0.78 0.1 75);
+    --chart-3: oklch(0.7 0.09 160);
+    --chart-4: oklch(0.68 0.13 22);
+    --chart-5: oklch(0.7 0.08 240);
+    --card-shadow: 0 1px 2px oklch(0 0 0 / 0.3);
+    --sidebar: oklch(0.145 0.012 265);
+    --sidebar-foreground: oklch(0.93 0.008 265);
+    --sidebar-muted: oklch(0.63 0.018 265);
+    --sidebar-primary: oklch(0.72 0.1 270);
+    --sidebar-primary-foreground: oklch(0.99 0 0);
+    --sidebar-accent: oklch(0.22 0.02 265);
+    --sidebar-accent-foreground: oklch(0.99 0 0);
+    --sidebar-border: oklch(1 0 0 / 6%);
+    --sidebar-ring: oklch(0.72 0.1 270);
+    --brand-from: oklch(0.3 0.045 268);
+    --brand-via: oklch(0.35 0.06 272);
+    --brand-to: oklch(0.38 0.065 285);
+    --brand-glow: oklch(0.55 0.08 295 / 0.25);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans antialiased;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem; /* keep anchored content clear of the sticky header */
+    scrollbar-gutter: stable; /* no layout jump when a scrollbar appears */
+  }
+  /* Slim, theme-aware scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--muted-foreground) 35%, transparent) transparent;
+  }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: content-box;
+    background-color: color-mix(in oklch, var(--muted-foreground) 35%, transparent);
+  }
+  ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in oklch, var(--muted-foreground) 55%, transparent); }
+  /* Smooth color changes when switching light/dark */
+  body, aside, header, [data-slot=card] {
+    transition: background-color 250ms ease, border-color 250ms ease, color 250ms ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3 {
+    @apply font-heading tracking-tight;
+  }
+}
+
+@layer utilities {
+  /* Indigo-to-violet brand gradient used on hero banners and the logo mark */
+  .bg-brand-gradient {
+    background-image:
+      radial-gradient(120% 120% at 100% 0%, var(--brand-glow) 0%, transparent 55%),
+      linear-gradient(135deg, var(--brand-from) 0%, var(--brand-via) 55%, var(--brand-to) 100%);
+  }
+  /* Page enter animation, replayed on every route change */
+  .page-enter {
+    animation: page-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  @keyframes page-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  /* Stagger direct children for a gentle cascade */
+  .stagger > * {
+    animation: page-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .stagger > *:nth-child(2) { animation-delay: 50ms; }
+  .stagger > *:nth-child(3) { animation-delay: 100ms; }
+  .stagger > *:nth-child(4) { animation-delay: 150ms; }
+  .stagger > *:nth-child(5) { animation-delay: 200ms; }
+  .stagger > *:nth-child(n+6) { animation-delay: 250ms; }
+  /* Faint dot grid for decorative surfaces */
+  .bg-dot-grid {
+    background-image: radial-gradient(oklch(1 0 0 / 0.08) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+}
