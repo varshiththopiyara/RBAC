@@ -8,6 +8,7 @@ const useFetchDataWithPagination = (url?: string) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isError, setIsError] = useState<string | null>(null);
   const [data, setData] = useState<any>([]);
+  const [rawResponse, setRawResponse] = useState<any>(null);
   const [totalCount, setTotalCount] = useState<number>(0);
 
   const [pagination, setPagination] = useState({
@@ -42,16 +43,18 @@ const useFetchDataWithPagination = (url?: string) => {
       if (requestId !== requestIdRef.current) return;
 
       if (res.status === 200) {
-        setData(res.data.data || []);
+        setRawResponse(res.data);
+        setData(res.data.data ?? res.data.resignations ?? []);
 
-        const pg = res.data.pagination;
+        const pg = res.data.pagination ?? res.data.Pagination;
         if (pg) {
-          setTotalCount(pg.totalCount);
+          const total = pg.totalCount ?? pg.totalRecords ?? 0;
+          setTotalCount(total);
           setPagination((prev) => ({
             ...prev,
             currentPage: pg.currentPage ?? prev.currentPage,
             totalPages: pg.totalPages ?? prev.totalPages,
-            totalItems: pg.totalCount ?? prev.totalItems,
+            totalItems: total,
           }));
         }
       }
@@ -78,11 +81,10 @@ const useFetchDataWithPagination = (url?: string) => {
 
   // 🔹 Reset page when filters change
   useEffect(() => {
-    setPagination((prev) => ({
-      ...prev,
-      currentPage: 1,
-    }));
-  }, [searchParams.toString()]);
+    setPagination((prev) =>
+      prev.currentPage === 1 ? prev : { ...prev, currentPage: 1 },
+    );
+  }, [url, searchParams.toString()]);
 
   const handleItemsPerPageChange = (newSize: number) => {
     setPagination((prev) => ({
@@ -103,6 +105,7 @@ const useFetchDataWithPagination = (url?: string) => {
     isLoading,
     isError,
     data,
+    rawResponse,
     pagination,
     totalCount,
     setPagination,

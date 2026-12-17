@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import axiosInstance from "@/services/axiosInstance";
 import CreateHRPage from "@/pages/admin/CreateHRPage";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -31,8 +32,18 @@ export default function CreateHRContainer() {
 
     setLoading(true);
     try {
-      // TODO: integrate POST /api/admin/hr/create
-      throw new Error("Create HR API is not integrated yet");
+      const { data: res } = await axiosInstance.post("/admin/hr/create", {
+        name: values.name.trim(),
+        email: values.email.trim(),
+      });
+      setCreated({
+        name: res.data.name,
+        email: res.data.email,
+        temporaryPassword: res.data.temporaryPassword,
+      });
+      setCopied(false);
+      setValues(EMPTY);
+      toast.success(res?.message || "HR account created successfully");
     } catch (err) {
       setError(err?.response?.data?.message || err?.message || "Failed to create HR account");
     } finally {

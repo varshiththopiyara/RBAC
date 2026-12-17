@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import useOnlyFetchHook from "@/hooks/useOnlyFetchHook";
+import axiosInstance from "@/services/axiosInstance";
+import { useEmployeeResignations } from "@/context/EmployeeResignationsContext";
 import { EXIT_QUESTIONS } from "@/constants/exitQuestions";
 import ExitQuestionnairePage from "@/pages/employee/ExitQuestionnairePage";
 
@@ -8,15 +9,15 @@ const emptyAnswers = () => Object.fromEntries(EXIT_QUESTIONS.map((q) => [q.id, "
 
 export default function ExitQuestionnaireContainer() {
   // The questionnaire is only open for an approved resignation with a final exit date
-  const { data: myResignationsData, isLoading: loading } = useOnlyFetchHook("/resignations/my");
+  const { resignations, loading, refetch } = useEmployeeResignations();
   const resignation =
-    (myResignationsData?.resignations ?? []).find((r) => r.status === "approved" && r.finalExitDate) ?? null;
-
+    resignations.find((r) => r.status === "approved" && r.finalExitDate) ?? null;
   const [answers, setAnswers] = useState(emptyAnswers);
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const isSubmitted = submitted || Boolean(resignation?.questionnaireSubmitted);
 
   const handleAnswer = (id, value) => {
     setAnswers((prev) => ({ ...prev, [id]: value }));
@@ -37,12 +38,22 @@ export default function ExitQuestionnaireContainer() {
 
     setSubmitting(true);
     try {
-      // TODO: integrate POST /api/user/responses
-      throw new Error("Exit questionnaire API is not integrated yet");
+      const { data: res } = await axiosInstance.post("/user/responses", {
+        resignationId: resignation._id,
+        responses: EXIT_QUESTIONS.map((q) => ({
+          questionText: q.questionText,
+          response: answers[q.id].trim(),
+        })),
+      });
+      toast.success(res?.message || "Exit questionnaire submitted successfully");
+      setSubmitted(true);
+      refetch();
     } catch (err) {
       // 409 means it was already submitted earlier
-      if (err?.response?.status === 409) setSubmitted(true);
-      else setError(err?.response?.data?.message || err?.message || "Failed to submit exit questionnaire");
+      if (err?.response?.status === 409) {
+        setSubmitted(true);
+        refetch();
+      } else setError(err?.response?.data?.message || err?.message || "Failed to submit exit questionnaire");
     } finally {
       setSubmitting(false);
     }
@@ -58,7 +69,7 @@ export default function ExitQuestionnaireContainer() {
       fieldErrors={fieldErrors}
       error={error}
       submitting={submitting}
-      submitted={submitted}
+      submitted={isSubmitted}
       onAnswer={handleAnswer}
       onSubmit={handleSubmit}
     />

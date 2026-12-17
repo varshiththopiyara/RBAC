@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import axiosInstance from "@/services/axiosInstance";
-import useOnlyFetchHook from "@/hooks/useOnlyFetchHook";
+import { useEmployeeResignations } from "@/context/EmployeeResignationsContext";
 import { tomorrowISO } from "@/lib/format";
 import SubmitResignationPage from "@/pages/employee/SubmitResignationPage";
 
@@ -21,8 +21,9 @@ export default function SubmitResignationContainer() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   // The backend allows only one pending request at a time; check up front
-  const { data: myResignationsData, isLoading: checking } = useOnlyFetchHook("/resignations/my");
-  const pendingRequest = (myResignationsData?.resignations ?? []).find((r) => r.status === "pending") ?? null;
+  const { resignations, loading: checking, refetch } = useEmployeeResignations();
+  const pendingRequest = resignations.find((r) => r.status === "pending") ?? null;
+  const approvedRequest = resignations.find((r)=>r.status === "approved")??null;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -44,9 +45,10 @@ export default function SubmitResignationContainer() {
         proposedExitDate: values.proposedExitDate,
       });
       toast.success(res.message);
+      refetch();
       navigate("/employee");
     } catch (err) {
-      setError(err?.response?.data?.message || err?.message || "Failed to submit resignation");
+      setError(err?.response?.data?.message || "Failed to submit resignation");
     } finally {
       setSubmitting(false);
     }
@@ -60,6 +62,7 @@ export default function SubmitResignationContainer() {
       submitting={submitting}
       checking={checking}
       pendingRequest={pendingRequest}
+      approvedRequest={approvedRequest}
       minDate={tomorrowISO()}
       onChange={handleChange}
       onSubmit={handleSubmit}

@@ -16,11 +16,11 @@ const admin = await User.findOne({
 
 console.log("Admin found:", !!admin);
 
-if (admin) {
-  console.log("Admin email:", admin.email);
-  console.log("Admin role:", admin.role);
-  console.log("Admin active:", admin.isActive);
-}
+// if (admin) {
+  // console.log("Admin email:", admin.email);
+  // console.log("Admin role:", admin.role);
+  // console.log("Admin active:", admin.isActive);
+// }
     const existingAdmin = await User.findOne({ email: "admin@rbac.com" });
     if (existingAdmin) {
       console.log("admin account already exists");

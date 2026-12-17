@@ -18,6 +18,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const ALL_ITEMS = [...Object.values(NAV_ITEMS).flat(), ...ACCOUNT_NAV];
 const pageTitle = (pathname) =>
@@ -125,13 +133,20 @@ export default function AppLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [logoutOpen, setLogoutOpen] = useState(false);
+
+  const openLogoutModal = () => {
+    setMobileOpen(false);
+    setLogoutOpen(true);
+  };
 
   const handleLogout = () => {
+    setLogoutOpen(false);
     signOut();
     navigate("/login", { replace: true });
   };
 
-  const sidebarProps = { user, mustChangePassword, onLogout: handleLogout };
+  const sidebarProps = { user, mustChangePassword, onLogout: openLogoutModal };
 
   return (
     <div className="flex min-h-svh bg-background">
@@ -202,7 +217,7 @@ export default function AppLayout() {
                   <KeyRound /> Change password
                 </DropdownMenuItem>
               )}
-              <DropdownMenuItem variant="destructive" onClick={handleLogout}>
+              <DropdownMenuItem variant="destructive" onClick={openLogoutModal}>
                 <LogOut /> Log out
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -216,6 +231,23 @@ export default function AppLayout() {
           </div>
         </main>
       </div>
+
+      <Dialog open={logoutOpen} onOpenChange={setLogoutOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Log out?</DialogTitle>
+            <DialogDescription>Are you sure you want to log out of your account?</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setLogoutOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleLogout}>
+              <LogOut /> Log out
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

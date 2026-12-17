@@ -22,11 +22,6 @@ const getNationalHolidays = async (year) => {
       year: String(year),
       type: "national",
     };
-    console.log("Request details:", {
-      api_key_present: Boolean(params.api_key),
-      country: params.country,
-      year: params.year,
-    });
     const response = await axios.get(
       "https://calendarific.com/api/v2/holidays",
       { params },

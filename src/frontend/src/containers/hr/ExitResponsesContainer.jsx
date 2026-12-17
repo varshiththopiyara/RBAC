@@ -1,45 +1,35 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import useFetchDataWithPagination from "@/hooks/useFetchDatawithPagination";
 import ExitResponsesPage from "@/pages/hr/ExitResponsesPage";
 
 export default function ExitResponsesContainer() {
-  const [responses, setResponses] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selected, setSelected] = useState(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      // TODO: integrate GET /api/admin/exit_responses with pagination
-      setResponses([]);
-    } catch (err) {
-      setError(err?.response?.data?.message || err?.message || "Failed to load exit responses");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    load();
-  }, [load]);
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
 
-  const filtered = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    if (!term) return responses;
-    return responses.filter((r) =>
-      [r.employeeId?.name, r.employeeId?.email].some((v) => v?.toLowerCase().includes(term)),
-    );
-  }, [responses, search]);
+  const url = useMemo(() => {
+    const params = new URLSearchParams();
+    if (debouncedSearch) params.set("search", debouncedSearch);
+    const query = params.toString();
+    return query ? `/hr/exit_responses?${query}` : "/hr/exit_responses";
+  }, [debouncedSearch]);
+
+  const { data, isLoading: loading, isError, totalCount, fetchData } = useFetchDataWithPagination(url);
+  const responses = useMemo(() => (Array.isArray(data) ? data : []), [data]);
+  const error = isError ?? "";
 
   return (
     <ExitResponsesPage
-      responses={filtered}
-      total={responses.length}
+      responses={responses}
+      total={totalCount}
       loading={loading}
       error={error}
-      onRetry={load}
+      onRetry={fetchData}
       search={search}
       onSearchChange={setSearch}
       selected={selected}

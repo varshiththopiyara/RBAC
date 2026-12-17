@@ -1,6 +1,6 @@
-
 const ExitResponse = require("../models/ExitResponse");
 const Resignation = require("../models/Resignation");
+const UserModel = require("../models/UserModel");
 
 const submitExitResponse = async (req, res) => {
   try {
@@ -25,7 +25,8 @@ const submitExitResponse = async (req, res) => {
     if (!resignation) {
       return res.status(403).json({
         success: false,
-        message: "Questionnaire is available only for approved resignations with a confirmed final exit date",
+        message:
+          "Questionnaire is available only for approved resignations with a confirmed final exit date",
       });
     }
 
@@ -36,7 +37,7 @@ const submitExitResponse = async (req, res) => {
         typeof item.questionText === "string" &&
         item.questionText.trim() &&
         typeof item.response === "string" &&
-        item.response.trim()
+        item.response.trim(),
     );
 
     if (!validResponses) {
@@ -80,15 +81,59 @@ const submitExitResponse = async (req, res) => {
 
 const getAllExitResponses = async (req, res) => {
   try {
-    const responses = await ExitResponse.find()
-      .populate("employeeId", "name email")
-      .populate("resignationId", "status proposedExitDate finalExitDate")
-      .sort({ submittedAt: -1 });
-
+    const { page = 1, limit = 10, search = "" } = req.query;
+    //validate pagination
+    const currentPage = Number(page);
+    const pageSize = Number(limit);
+    if (
+      !Number.isInteger(currentPage) ||
+      !Number.isInteger(pageSize) ||
+      currentPage < 1 ||
+      pageSize < 1 ||
+      pageSize > 100
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Page must be at least 1 or between 1 and 100",
+      });
+    }
+    const skip = (currentPage - 1) * pageSize;
+    //search by employee or email
+    const filter = {};
+    if (search.trim()) {
+      const searchRegex = new RegExp(
+        search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+        "i",
+      );
+      const matchingUsers = await UserModel.find({
+        $or: [{ name: searchRegex }, { email: searchRegex }],
+      }).select("_id");
+      filter.employeeId = {
+        $in: matchingUsers.map((user) => user._id),
+      };
+    }
+    const [responses, totalRecords] = await Promise.all([
+      ExitResponse.find(filter)
+        .populate("employeeId", "name email")
+        .populate("resignationId", "status proposedExitDate finalExitDate")
+        .sort({ submittedAt: -1 })
+        .skip(skip)
+        .limit(pageSize),
+      ExitResponse.countDocuments(filter),
+    ]);
+    const totalPages = Math.ceil(totalRecords / pageSize);
     return res.status(200).json({
       success: true,
       count: responses.length,
       data: responses,
+      Pagination: {
+        currentPage,
+        limit: pageSize,
+        totalRecords,
+        totalPages,
+        hasNextPage: currentPage < totalPages,
+        hasPreviousPage: currentPage > 1,
+      },
     });
   } catch (error) {
     console.error("Fetch exit responses error:", error);
@@ -100,5 +145,4 @@ const getAllExitResponses = async (req, res) => {
   }
 };
 
-
-module.exports = { submitExitResponse,getAllExitResponses };
+module.exports = { submitExitResponse, getAllExitResponses };

@@ -1,19 +1,34 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import useOnlyFetchHook from "@/hooks/useOnlyFetchHook";
+import axiosInstance from "@/services/axiosInstance";
+import useFetchDataWithPagination from "@/hooks/useFetchDatawithPagination";
 import { tomorrowISO } from "@/lib/format";
 import ResignationsPage from "@/pages/hr/ResignationsPage";
 
 const EMPTY_REVIEW = { status: "approved", finalExitDate: "", reviewRemarks: "" };
+const EMPTY_COUNTS = { all: 0, pending: 0, approved: 0, rejected: 0 };
 
 // Shared by HR (/hr/resignations) and Admin (/admin/resignations): both may list and review
 export default function ResignationsContainer() {
-  const { data, isLoading: loading, isError, fetchData } = useOnlyFetchHook("/resignations");
-  const resignations = useMemo(() => data?.resignations ?? [], [data]);
-  const error = isError ?? "";
-
   const [statusFilter, setStatusFilter] = useState("all");
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const url = useMemo(() => {
+    const params = new URLSearchParams();
+    params.set("status", statusFilter);
+    if (debouncedSearch) params.set("search", debouncedSearch);
+    return `/resignations?${params.toString()}`;
+  }, [statusFilter, debouncedSearch]);
+
+  const { data, rawResponse, isLoading: loading, isError, fetchData } = useFetchDataWithPagination(url);
+  const resignations = useMemo(() => (Array.isArray(data) ? data : []), [data]);
+  const error = isError ?? "";
 
   const [selected, setSelected] = useState(null);
   const [dialogMode, setDialogMode] = useState(null); // "view" | "review" | null
@@ -21,20 +36,10 @@ export default function ResignationsContainer() {
   const [reviewError, setReviewError] = useState("");
   const [reviewing, setReviewing] = useState(false);
 
-  const counts = useMemo(() => {
-    const c = { all: resignations.length, pending: 0, approved: 0, rejected: 0 };
-    resignations.forEach((r) => (c[r.status] += 1));
-    return c;
-  }, [resignations]);
-
-  const filtered = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    return resignations.filter((r) => {
-      if (statusFilter !== "all" && r.status !== statusFilter) return false;
-      if (!term) return true;
-      return [r.employee?.name, r.employee?.email, r.reason].some((v) => v?.toLowerCase().includes(term));
-    });
-  }, [resignations, statusFilter, search]);
+  const counts = useMemo(
+    () => ({ ...EMPTY_COUNTS, ...(rawResponse?.statuscounts ?? {}) }),
+    [rawResponse],
+  );
 
   const openView = (resignation) => {
     setSelected(resignation);
@@ -66,8 +71,22 @@ export default function ResignationsContainer() {
     }
     setReviewing(true);
     try {
-      // TODO: integrate PATCH /api/resignations/:id/review
-      throw new Error("Review resignation API is not integrated yet");
+      const payload =
+        review.status === "approved"
+          ? {
+              status: "approved",
+              finalExitDate: review.finalExitDate,
+              reviewRemarks: review.reviewRemarks.trim(),
+            }
+          : {
+              status: "rejected",
+              reviewRemarks: review.reviewRemarks.trim(),
+            };
+
+      const { data: res } = await axiosInstance.patch(`/resignations/${selected._id}/review`, payload);
+      toast.success(res?.message || `Resignation ${review.status} successfully`);
+      closeDialog();
+      fetchData();
     } catch (err) {
       setReviewError(err?.response?.data?.message || err?.message || "Failed to review resignation");
     } finally {
@@ -77,7 +96,7 @@ export default function ResignationsContainer() {
 
   return (
     <ResignationsPage
-      resignations={filtered}
+      resignations={resignations}
       counts={counts}
       loading={loading}
       error={error}

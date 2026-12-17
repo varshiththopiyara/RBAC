@@ -7,11 +7,6 @@ const passwordChangeMiddleware = require("../middlewares/passwordChangeMiddlewar
 
 const { submitResignation,getMyResignation,getAllResignations,reviewResignation } = require("../controllers/resignationController");
 //employee can view his resignations and submit the resignation
-console.log("Auth:", typeof authMiddleware);
-console.log("Role:", typeof roleMiddleware);
-console.log("Password:", typeof passwordChangeMiddleware);
-console.log("Get all:", typeof getAllResignations);
-console.log("Review:", typeof reviewResignation);
 router.post("/", authMiddleware, roleMiddleware("employee"), submitResignation);
 router.get("/my", authMiddleware, roleMiddleware("employee"), getMyResignation);
 

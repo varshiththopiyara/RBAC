@@ -1,6 +1,8 @@
 const Resignation = require("../models/Resignation");
+const ExitResponse = require("../models/ExitResponse");
 const { isNationalHoliday } = require("../services/holidayService");
 const sendEmail = require("../services/emailService");
+const userModel = require("../models/UserModel");
 
 const submitResignation = async (req, res) => {
   try {
@@ -27,7 +29,7 @@ const submitResignation = async (req, res) => {
     //check whether the same employee has already a existing exit date
     const existingDate = await Resignation.findOne({
       employee: req.user._id,
-      status: "pending",
+      status: { $in: ["pending", "approved"] },
     });
     if (existingDate) {
       return res.status(409).json({
@@ -71,11 +73,21 @@ const getMyResignation = async (req, res) => {
         message: "No resignation on this employee found",
       });
     }
+    const exitResponses = await ExitResponse.find({
+      employeeId: req.user._id,
+    }).select("resignationId");
+    const submittedIds = new Set(
+      exitResponses.map((item) => item.resignationId.toString()),
+    );
+    const resignationsWithStatus = resignation.map((item) => ({
+      ...item.toObject(),
+      questionnaireSubmitted: submittedIds.has(item._id.toString()),
+    }));
     return res.status(200).json({
       success: true,
-      count: resignation.length,
+      count: resignationsWithStatus.length,
       message: "Resignation requests fetched successfully",
-      resignations: resignation,
+      resignations: resignationsWithStatus,
     });
   } catch (error) {
     return res
@@ -85,17 +97,98 @@ const getMyResignation = async (req, res) => {
 };
 const getAllResignations = async (req, res) => {
   try {
-    const resignations = await Resignation.find()
-      .populate("employee", "name email role")
-      .populate("reviewedBy", "name email")
-      .sort({ createdAt: -1 });
+    const { status = "all", search = "", page = 1, limit = 10 } = req.query;
+    const allowedStatus = ["all", "pending", "approved", "rejected"];
+    if (!allowedStatus.includes(status.toLowerCase())) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid status filter",
+      });
+    }
+    //validate pagination parametrs
+    const currentPage = Number(page);
+    const pageSize = Number(limit);
+    if (
+      !Number.isInteger(currentPage) ||
+      !Number.isInteger(pageSize) ||
+      currentPage < 1 ||
+      pageSize < 1 ||
+      pageSize > 100
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Page must be atleast 1 and limit must be between  1 and 100",
+      });
+    }
+    const skip = (currentPage - 1) * pageSize;
+    const filter = {};
+    if (status.toLowerCase() !== "all") {
+      filter.status = status.toLowerCase();
+    }
+    //search employee name,email,resignation reason
+    if (search.trim()) {
+      const searchRegex = new RegExp(
+        search.trim.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+        "i",
+      );
+
+      const matchingUsers = await userModel
+        .find({
+          $or: [{ name: searchRegex }, { email: searchRegex }],
+        })
+        .select("_id");
+      const employeeIds = matchingUsers.map((user) => user._id);
+      filter.$or = [{ reason: searchRegex }, { employee: { $in: employeeIds } }];
+    }
+    //fetch filtered resignations and tab counts
+   const [
+  resignations,
+  totalRecords,
+  total,
+  pending,
+  rejected,
+  approved,
+] = await Promise.all([
+  Resignation.find(filter)
+    .populate("employee", "name email role")
+    .populate("reviewedBy", "name email")
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(pageSize),
+
+  Resignation.countDocuments(filter),
+  Resignation.countDocuments(),
+  Resignation.countDocuments({ status: "pending" }),
+  Resignation.countDocuments({ status: "rejected" }),
+  Resignation.countDocuments({ status: "approved" }),
+]);
+    const totalPages = Math.ceil(totalRecords / pageSize);
+    // const resignations = await Resignation.find()
+    //   .populate("employee", "name email role")
+    //   .populate("reviewedBy", "name email")
+    //   .sort({ createdAt: -1 });
     return res.status(200).json({
       success: true,
       count: resignations.length,
+      statuscounts: {
+        all: total,
+        pending,
+        rejected,
+        approved,
+      },
       message: "All resignation requests fetched successfully",
       resignations,
+      Pagination: {
+        currentPage,
+        limit: pageSize,
+        totalRecords,
+        totalPages,
+        hasNextPage: currentPage < totalPages,
+        hasPreviousPage: currentPage > 1,         
+      },
     });
   } catch (error) {
+    console.log(error, "ereoror");
     return res.status(500).json({
       success: false,
       message: "Failed to fetch resignation requests",
@@ -111,7 +204,10 @@ const reviewResignation = async (req, res) => {
         message: "status must be approved or rejected",
       });
     }
-    const resignation = await Resignation.findById(req.params.id).populate("employee","name email");
+    const resignation = await Resignation.findById(req.params.id).populate(
+      "employee",
+      "name email",
+    );
     if (!resignation) {
       return res.status(404).json({
         success: false,

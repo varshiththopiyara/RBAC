@@ -4,6 +4,7 @@ import PublicRoute from "@/routes/PublicRoute";
 import AppLayout from "@/components/layout/AppLayout";
 import { ROLES, ROLE_HOME } from "@/constants/roles";
 import { useAuth } from "@/context/AuthContext";
+import { EmployeeResignationsProvider } from "@/context/EmployeeResignationsContext";
 
 import LoginContainer from "@/containers/auth/LoginContainer";
 import RegisterContainer from "@/containers/auth/RegisterContainer";
@@ -46,7 +47,13 @@ export default function AppRoutes() {
       </Route>
 
       <Route element={<ProtectedRoute roles={[ROLES.EMPLOYEE]} />}>
-        <Route element={<AppLayout />}>
+        <Route
+          element={
+            <EmployeeResignationsProvider>
+              <AppLayout />
+            </EmployeeResignationsProvider>
+          }
+        >
           <Route path="/employee" element={<MyResignationsContainer />} />
           <Route path="/employee/resign" element={<SubmitResignationContainer />} />
           <Route path="/employee/exit-questionnaire" element={<ExitQuestionnaireContainer />} />

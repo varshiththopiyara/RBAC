@@ -1,15 +1,10 @@
 import { useAuth } from "@/context/AuthContext";
-import useOnlyFetchHook from "@/hooks/useOnlyFetchHook";
+import { useEmployeeResignations } from "@/context/EmployeeResignationsContext";
 import MyResignationsPage from "@/pages/employee/MyResignationsPage";
 
 export default function MyResignationsContainer() {
   const { user } = useAuth();
-  const { data, isLoading, isError, errorStatus, fetchData } =
-    useOnlyFetchHook("/resignations/my");
-
-  const isEmpty = errorStatus === 404;
-  const resignations = isEmpty ? [] : (data?.resignations ?? []);
-  const error = isEmpty ? "" : (isError ?? "");
+  const { resignations, loading, error, refetch } = useEmployeeResignations();
 
   const hasPending = resignations.some((r) => r.status === "pending");
   const approved = resignations.find(
@@ -21,10 +16,10 @@ export default function MyResignationsContainer() {
       firstName={user.name.split(" ")[0]}
       resignations={resignations}
       latest={resignations[0] ?? null}
-      loading={isLoading}
+      loading={loading}
       error={error}
-      onRetry={fetchData}
-      canSubmit={!hasPending}
+      onRetry={refetch}
+      canSubmit={!hasPending && !approved}
       approvedResignation={approved}
     />
   );
