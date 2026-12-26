@@ -9,6 +9,8 @@ const corsOptions = {
     "http://localhost:5176",
     "https://x24fc030-5716.inc1.devtunnels.ms",
     "https://x24fc030-8080.inc1.devtunnels.ms",
+    "https://rbac-vqqy.onrender.com",
+    "http://localhost:5173",
   ],
 };
 app.use(cors(corsOptions));
@@ -27,7 +29,7 @@ const startServer = async () => {
 
     const PORT = process.env.PORT || 5000;
 
-    app.listen(PORT,"0.0.0.0", () => {
+    app.listen(PORT, "0.0.0.0", () => {
       console.log(`Server running on port ${PORT}`);
     });
   } catch (error) {
