@@ -10,6 +10,7 @@ const corsOptions = {
     "https://x24fc030-5716.inc1.devtunnels.ms",
     "https://x24fc030-8080.inc1.devtunnels.ms",
     "https://rbac-vqqy.onrender.com",
+    "https://rbac-weld-tau.vercel.app",
     "http://localhost:5173",
   ],
 };
